@@ -1,14 +1,14 @@
+
 {
-  "name": "plantilla-devops-itla",
+  "name": "proyecto-final-devops-itla",
   "version": "1.0.0",
-  "description": "Plantilla base para la Práctica 3 y el Proyecto Final de Electiva 1: Introducción a DevOps (ITLA)",
+  "description": "Proyecto final DevOps ITLA: aplicación web de tareas con Node.js, Express, SQLite, Docker, GitHub Actions y monitoreo.",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
     "test": "jest --coverage --runInBand",
     "lint": "eslint src tests"
   },
-  "license": "MIT",
   "engines": {
     "node": ">=20"
   },
@@ -22,3 +22,4 @@
     "eslint": "^9.18.0"
   }
 }
+
