@@ -107,6 +107,11 @@ Si todo funciona correctamente, la aplicación devolverá el estado de conexión
 ### Persistencia de datos
 
 Se utiliza un volumen Docker llamado `tareas-data`, que permite conservar la información de SQLite aunque el contenedor sea eliminado y creado nuevamente.
+### Persistencia de datos
+
+Se utiliza un volumen Docker llamado `tareas-data`, que permite conservar la información de SQLite aunque el contenedor sea eliminado y creado nuevamente.
+
+La imagen Docker utiliza Node.js 20 sobre Alpine Linux para mantener un entorno ligero. Además, la aplicación se ejecuta con un usuario sin privilegios administrativos y cuenta con una comprobación automática de salud (`HEALTHCHECK`) que consulta el endpoint `/health` cada 30 segundos.
 
 ## Pruebas y calidad
 
@@ -119,16 +124,29 @@ Jest ejecuta pruebas de la API con Supertest y genera el informe de cobertura en
 
 ## Pipeline CI/CD
 
-El workflow de GitHub Actions se encuentra en `.github/workflows/ci.yml`. Se ejecuta en los cambios enviados a `main` y en pull requests dirigidos a `main`. Las etapas previstas son:
+El proyecto utiliza GitHub Actions para automatizar la revisión del código, las pruebas y la publicación de la imagen Docker. El workflow se encuentra en `.github/workflows/ci.yml`.
 
-1. Checkout del repositorio.
-2. Instalación de Node.js y dependencias.
-3. Análisis estático del código.
-4. Pruebas automatizadas y cobertura.
-5. Construcción de la imagen Docker.
-6. Publicación de la imagen en GHCR al integrar cambios en `main`.
+Se ejecuta automáticamente cuando se realizan cambios mediante `push` a la rama `main` o cuando se abre un pull request dirigido a esa rama.
 
-La publicación en GHCR utiliza `GITHUB_TOKEN`; no requiere Azure ni un secreto personal adicional. El repositorio debe ser público para que la imagen pueda configurarse como pública desde GitHub Packages.
+El pipeline está dividido en dos trabajos:
+
+**1. Calidad, pruebas y Docker**
+
+- Descarga el código del repositorio.
+- Configura Node.js 20 e instala las dependencias.
+- Ejecuta el análisis estático mediante ESLint.
+- Ejecuta las pruebas automatizadas con Jest y genera el informe de cobertura.
+- Construye la imagen Docker para comprobar que la aplicación puede empaquetarse correctamente.
+
+**2. Publicación de imagen en GHCR**
+
+Este trabajo se ejecuta únicamente cuando los cambios se envían mediante `push` a la rama `main` y el trabajo anterior finaliza correctamente.
+
+- Inicia sesión en GitHub Container Registry (GHCR).
+- Construye y publica la imagen Docker.
+- Genera dos etiquetas para la imagen: `latest` y el identificador del commit.
+
+La autenticación utiliza `GITHUB_TOKEN`, proporcionado automáticamente por GitHub Actions, con permisos de escritura sobre los paquetes.
 
 ## Monitoreo y alertas
 
