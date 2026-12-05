@@ -65,7 +65,7 @@ npm start
 
 Abrir en el navegador: `http://localhost:3000`.
 
-La base de datos se crea automáticamente en `data/tareas.db`. Para cambiar su ubicación, define la variable de entorno `DB_PATH`.
+La base de datos utiliza SQLite mediante la biblioteca `better-sqlite3`. Se crea automáticamente en `data/tareas.db` al iniciar la aplicación. Si se desea utilizar otra ubicación, se puede configurar mediante la variable de entorno `DB_PATH`. La aplicación también crea automáticamente el directorio necesario cuando no existe.
 
 ## API
 
