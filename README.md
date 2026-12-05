@@ -130,16 +130,20 @@ El workflow de GitHub Actions se encuentra en `.github/workflows/ci.yml`. Se eje
 
 La publicación en GHCR utiliza `GITHUB_TOKEN`; no requiere Azure ni un secreto personal adicional. El repositorio debe ser público para que la imagen pueda configurarse como pública desde GitHub Packages.
 
-## ## Monitoreo y alertas
+## Monitoreo y alertas
 
-- `GET /health` permite comprobar la disponibilidad de la aplicación y la conexión con SQLite.
-- `GET /metrics` expone el número de solicitudes, errores HTTP 5xx, tareas registradas y tiempo de actividad.
-- Cada solicitud genera un registro JSON por stdout con el método, ruta, código de estado, duración y fecha.
-- El sistema cuenta con un umbral de tres errores HTTP 5xx para activar una alerta automática.
-- Cuando se alcanza el umbral, se genera un mensaje de advertencia mediante `console.warn`, indicando la cantidad de errores, el umbral y la fecha.
-- El campo `alertaErrores` permite consultar si la alerta se ha activado, mientras que `umbralAlerta` muestra el límite configurado.
+La aplicación incorpora un sistema básico de monitoreo para supervisar su funcionamiento y detectar errores durante la ejecución.
 
-Este mecanismo proporciona monitoreo básico y alertas mediante los registros de la aplicación, sin depender de servicios externos.
+Las principales funcionalidades son:
+
+- **Health Check (`GET /health`):** comprueba que la aplicación esté funcionando y que exista conexión con SQLite.
+- **Métricas (`GET /metrics`):** muestra la cantidad de solicitudes recibidas, errores del servidor, tareas almacenadas y tiempo de actividad.
+- **Registro de eventos:** cada solicitud genera un registro JSON con el método HTTP, ruta, código de respuesta, duración y fecha.
+- **Sistema de alertas:** cuando se alcanza el umbral configurado de errores HTTP 500 o superiores, la aplicación genera una alerta en la consola mediante `console.warn`.
+
+El umbral de errores es configurable y tiene un valor predeterminado de 3. La alerta se genera una sola vez durante la ejecución de la aplicación.
+
+Este mecanismo permite identificar problemas y supervisar el comportamiento del sistema.
 
 ## Manual de operaciones
 
@@ -154,29 +158,29 @@ Este mecanismo proporciona monitoreo básico y alertas mediante los registros de
 
 ## Lecciones aprendidas y desafíos
 
-Durante el desarrollo del proyecto encontramos diferentes desafíos técnicos que nos permitieron comprender mejor el funcionamiento de un entorno DevOps.
+Durante el desarrollo del proyecto enfrenté diferentes desafíos técnicos que me permitieron comprender mejor el funcionamiento de un entorno DevOps.
 
 **1. Configuración del entorno Node.js**
 
-Tuvimos dificultades al ejecutar npm desde PowerShell debido a las políticas de ejecución de Windows. Solucionamos el problema utilizando `npm.cmd` para ejecutar los comandos.
+Tuve dificultades al ejecutar npm desde PowerShell debido a las políticas de ejecución de Windows. Solucioné el problema utilizando `npm.cmd` para ejecutar los comandos.
 
 **2. Configuración de Docker**
 
-Encontramos problemas relacionados con la ubicación de los archivos Docker Compose y la configuración inicial del motor Docker. Verificamos la estructura del proyecto y logramos construir y ejecutar correctamente los contenedores.
+Encontré problemas relacionados con la ubicación de los archivos Docker Compose y la configuración inicial del motor Docker. Verifiqué la estructura del proyecto y logré construir y ejecutar correctamente los contenedores.
 
 **3. Pruebas automatizadas**
 
-Durante la implementación del monitoreo y las alertas encontramos errores relacionados con las métricas y su inicialización. Corregimos la lógica de la aplicación y ampliamos las pruebas automatizadas hasta conseguir 11 pruebas aprobadas.
+Durante la implementación del monitoreo y las alertas encontré errores relacionados con las métricas y su inicialización. Corregí la lógica de la aplicación y amplié las pruebas automatizadas hasta conseguir 11 pruebas aprobadas.
 
 **4. Integración continua y publicación**
 
-Configuramos GitHub Actions para ejecutar ESLint, las pruebas automatizadas, construir la imagen Docker y publicarla en GitHub Container Registry.
+Configuré GitHub Actions para ejecutar ESLint, las pruebas automatizadas, construir la imagen Docker y publicarla en GitHub Container Registry.
 
 **5. Monitoreo y alertas**
 
-Implementamos los endpoints `/health` y `/metrics`, además de registros JSON y un mecanismo de alerta automática cuando se alcanza el umbral de errores.
+Implementé los endpoints `/health` y `/metrics`, además de registros JSON y un mecanismo de alerta automática cuando se alcanza el umbral de errores.
 
-**Aprendizaje general:** El proyecto nos permitió comprender cómo integrar desarrollo, pruebas, contenedores, automatización, publicación y monitoreo dentro de un mismo flujo de trabajo.
+**Aprendizaje general:** El proyecto me permitió comprender cómo integrar desarrollo, pruebas, contenedores, automatización, publicación y monitoreo dentro de un mismo flujo de trabajo.
 
 
 ## Licencia
