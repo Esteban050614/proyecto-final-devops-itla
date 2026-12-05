@@ -2,6 +2,12 @@
 
 Aplicación web de lista de tareas construida con Node.js, Express y SQLite. El proyecto demuestra persistencia de datos, pruebas automatizadas, contenedores Docker, integración continua y monitoreo básico.
 
+## Integrantes
+
+- Esteban López Madera - 2024-0036
+- Proyecto individual
+- Instituto Tecnológico de las Américas (ITLA)
+
 ## Tecnologías
 
 - Node.js 20+ y Express 4
@@ -20,16 +26,46 @@ Aplicación web de lista de tareas construida con Node.js, Express y SQLite. El 
 
 ## Instalación local
 
+
+Clonar el repositorio:
+
 ```bash
-git clone https://github.com/TU_USUARIO/TU_REPOSITORIO.git
-cd TU_REPOSITORIO
+git clone https://github.com/Esteban050614/proyecto-final-devops-itla.git
+```
+
+Entrar en la carpeta del proyecto:
+
+```bash
+cd proyecto-final-devops-itla
+```
+
+Instalar las dependencias:
+
+```bash
 npm install
+```
+
+Ejecutar el análisis estático:
+
+```bash
 npm run lint
+```
+
+Ejecutar las pruebas automatizadas:
+
+```bash
 npm test
+```
+
+Iniciar la aplicación:
+
+```bash
 npm start
 ```
 
-Abre `http://localhost:3000`. La base de datos se crea automáticamente en `data/tareas.db`. Para cambiar su ubicación, define la variable `DB_PATH`.
+Abrir en el navegador: `http://localhost:3000`.
+
+La base de datos se crea automáticamente en `data/tareas.db`. Para cambiar su ubicación, define la variable de entorno `DB_PATH`.
 
 ## API
 
@@ -75,12 +111,16 @@ El workflow de GitHub Actions se encuentra en `.github/workflows/ci.yml`. Se eje
 
 La publicación en GHCR utiliza `GITHUB_TOKEN`; no requiere Azure ni un secreto personal adicional. El repositorio debe ser público para que la imagen pueda configurarse como pública desde GitHub Packages.
 
-## Monitoreo y alertas
+## ## Monitoreo y alertas
 
-- `GET /health` permite comprobar disponibilidad y conexión a SQLite.
-- `GET /metrics` expone el número de solicitudes, errores HTTP 5xx, tareas y tiempo activo.
-- Cada solicitud genera un log JSON por stdout con método, ruta, estado, duración y fecha.
-- El campo `alertaErrores` se activa cuando el contador de errores 5xx es mayor que cero. En un entorno real, este indicador debe conectarse a un sistema de alertas que notifique al equipo.
+- `GET /health` permite comprobar la disponibilidad de la aplicación y la conexión con SQLite.
+- `GET /metrics` expone el número de solicitudes, errores HTTP 5xx, tareas registradas y tiempo de actividad.
+- Cada solicitud genera un registro JSON por stdout con el método, ruta, código de estado, duración y fecha.
+- El sistema cuenta con un umbral de tres errores HTTP 5xx para activar una alerta automática.
+- Cuando se alcanza el umbral, se genera un mensaje de advertencia mediante `console.warn`, indicando la cantidad de errores, el umbral y la fecha.
+- El campo `alertaErrores` permite consultar si la alerta se ha activado, mientras que `umbralAlerta` muestra el límite configurado.
+
+Este mecanismo proporciona monitoreo básico y alertas mediante los registros de la aplicación, sin depender de servicios externos.
 
 ## Manual de operaciones
 
@@ -95,13 +135,30 @@ La publicación en GHCR utiliza `GITHUB_TOKEN`; no requiere Azure ni un secreto 
 
 ## Lecciones aprendidas y desafíos
 
-Completar esta sección con la experiencia real del equipo: problemas encontrados, causa, solución aplicada y aprendizajes obtenidos durante la implementación y demostración.
+Durante el desarrollo del proyecto encontramos diferentes desafíos técnicos que nos permitieron comprender mejor el funcionamiento de un entorno DevOps.
 
-## Integrantes
+**1. Configuración del entorno Node.js**
 
-- Nombre: [Integrante 1]
-- Nombre: [Integrante 2]
-- Nombre: [Integrante 3, si aplica]
+Tuvimos dificultades al ejecutar npm desde PowerShell debido a las políticas de ejecución de Windows. Solucionamos el problema utilizando `npm.cmd` para ejecutar los comandos.
+
+**2. Configuración de Docker**
+
+Encontramos problemas relacionados con la ubicación de los archivos Docker Compose y la configuración inicial del motor Docker. Verificamos la estructura del proyecto y logramos construir y ejecutar correctamente los contenedores.
+
+**3. Pruebas automatizadas**
+
+Durante la implementación del monitoreo y las alertas encontramos errores relacionados con las métricas y su inicialización. Corregimos la lógica de la aplicación y ampliamos las pruebas automatizadas hasta conseguir 11 pruebas aprobadas.
+
+**4. Integración continua y publicación**
+
+Configuramos GitHub Actions para ejecutar ESLint, las pruebas automatizadas, construir la imagen Docker y publicarla en GitHub Container Registry.
+
+**5. Monitoreo y alertas**
+
+Implementamos los endpoints `/health` y `/metrics`, además de registros JSON y un mecanismo de alerta automática cuando se alcanza el umbral de errores.
+
+**Aprendizaje general:** El proyecto nos permitió comprender cómo integrar desarrollo, pruebas, contenedores, automatización, publicación y monitoreo dentro de un mismo flujo de trabajo.
+
 
 ## Licencia
 
