@@ -80,7 +80,7 @@ La base de datos se crea automáticamente en `data/tareas.db`. Para cambiar su u
 
 Los títulos son obligatorios y tienen un máximo de 120 caracteres. Los errores de validación devuelven HTTP 400 y los identificadores inexistentes HTTP 404.
 
-## ## Docker
+## Docker
 
 La aplicación utiliza Docker para empaquetar el backend y sus dependencias en un contenedor, facilitando su ejecución en diferentes entornos.
 
