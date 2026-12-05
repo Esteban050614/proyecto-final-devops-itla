@@ -66,4 +66,29 @@ describe('API de tareas con SQLite', () => {
     const r = await request(app).get('/api/tareas');
     expect(r.body[0].titulo).toBe('Persistencia');
   });
+
+test('GET /metrics activa alerta al alcanzar tres errores 500', async () => {
+  const appConAlerta = createApp({
+    dbPath: ':memory:',
+    alertThreshold: 3
+  });
+
+  appConAlerta.get('/error-simulado', (req, res) => {
+    res.status(500).json({ error: 'Error simulado' });
+  });
+
+  try {
+    await request(appConAlerta).get('/error-simulado');
+    await request(appConAlerta).get('/error-simulado');
+    await request(appConAlerta).get('/error-simulado');
+
+    const respuesta = await request(appConAlerta).get('/metrics');
+
+    expect(respuesta.body.errores).toBe(3);
+    expect(respuesta.body.alertaErrores).toBe(true);
+    expect(respuesta.body.umbralAlerta).toBe(3);
+  } finally {
+    appConAlerta.locals.db.close();
+  }
+});
 });
