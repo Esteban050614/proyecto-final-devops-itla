@@ -80,14 +80,33 @@ La base de datos se crea automáticamente en `data/tareas.db`. Para cambiar su u
 
 Los títulos son obligatorios y tienen un máximo de 120 caracteres. Los errores de validación devuelven HTTP 400 y los identificadores inexistentes HTTP 404.
 
-## Docker
+## ## Docker
+
+La aplicación utiliza Docker para empaquetar el backend y sus dependencias en un contenedor, facilitando su ejecución en diferentes entornos.
+
+### Construir la imagen
 
 ```bash
 docker build -t tareas-devops .
+```
+
+### Ejecutar el contenedor
+
+```bash
 docker run -d --name tareas-devops -p 3000:3000 -v tareas-data:/app/data tareas-devops
 ```
 
-El volumen `tareas-data` conserva la base de datos aunque se elimine y cree nuevamente el contenedor. Verifica el estado con `http://localhost:3000/health`.
+### Verificar el funcionamiento
+
+Abre en el navegador:
+
+`http://localhost:3000/health`
+
+Si todo funciona correctamente, la aplicación devolverá el estado de conexión de SQLite.
+
+### Persistencia de datos
+
+Se utiliza un volumen Docker llamado `tareas-data`, que permite conservar la información de SQLite aunque el contenedor sea eliminado y creado nuevamente.
 
 ## Pruebas y calidad
 
