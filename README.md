@@ -95,6 +95,8 @@ La información almacenada se conserva entre reinicios de la aplicación. En Doc
 
 Los títulos son obligatorios y tienen un máximo de 120 caracteres. Los errores de validación devuelven HTTP 400 y los identificadores inexistentes HTTP 404.
 
+La validación de los títulos se realiza mediante una función independiente ubicada en `src/validaciones.js`, lo que permite reutilizar esta lógica y comprobar su funcionamiento mediante pruebas unitarias.
+
 ## Docker
 
 La aplicación utiliza Docker para empaquetar el backend y sus dependencias en un contenedor, facilitando su ejecución en diferentes entornos.
@@ -165,28 +167,64 @@ La ejecución manual y Docker Compose son alternativas. No deben ejecutarse simu
 
 ## Pruebas y calidad
 
-El proyecto utiliza ESLint para verificar la calidad del código y Jest junto con Supertest para ejecutar pruebas automatizadas de la API.
+El proyecto utiliza ESLint para verificar la calidad del código y Jest junto con Supertest para ejecutar pruebas automatizadas.
 
 ```bash
 npm run lint
 npm test
 ```
 
-Jest genera un informe de cobertura en el directorio `coverage/`. La suite utiliza una base SQLite en memoria para mantener las pruebas aisladas de los datos de producción.
+Jest genera un informe de cobertura en el directorio `coverage/`.
+
+Las pruebas están divididas en dos suites: pruebas unitarias y pruebas de integración.
+
+### Pruebas unitarias
+
+Las pruebas unitarias se encuentran en `tests/validaciones.test.js` y comprueban de manera independiente la función `validarTitulo`, ubicada en `src/validaciones.js`.
+
+Se realizan las siguientes pruebas:
+
+1. Aceptar un título válido.
+2. Eliminar espacios innecesarios.
+3. Rechazar un título vacío.
+4. Rechazar valores que no sean texto.
+5. Rechazar títulos mayores de 120 caracteres.
+6. Aceptar títulos de exactamente 120 caracteres.
+
+Estas pruebas se ejecutan sin depender de Express ni de SQLite, permitiendo verificar la lógica de validación de manera aislada.
+
+### Pruebas de integración
+
+Las pruebas de integración se encuentran en `tests/app.test.js` y utilizan Supertest para comprobar el funcionamiento de la API.
+
+Se verifican las operaciones sobre las tareas, las validaciones, las respuestas HTTP, el estado de la aplicación, las métricas y el mecanismo de alertas.
+
+La suite utiliza una base SQLite en memoria para mantener las pruebas aisladas de los datos de producción.
 
 ### Resultados obtenidos
 
 | Indicador | Resultado |
 |---|---|
-| Pruebas automatizadas aprobadas | 11 de 11 |
-| Cobertura de sentencias | 93.24 % |
-| Cobertura de líneas | 93.24 % |
+| Pruebas automatizadas aprobadas | 17 de 17 |
+| Pruebas unitarias | 6 de 6 |
+| Pruebas de integración | 11 de 11 |
+| Suites de pruebas | 2 de 2 |
+| Cobertura de sentencias | 93.75 % |
+| Cobertura de líneas | 93.75 % |
 | Cobertura de ramas | 73.80 % |
 | Cobertura de funciones | 100 % |
+| Cobertura de validaciones.js | 100 % |
 | Análisis estático | Sin errores |
 | Vulnerabilidades detectadas en producción | 0 |
 
-Las pruebas permiten verificar el funcionamiento de la API, las operaciones sobre las tareas, las validaciones, el estado de la aplicación y el mecanismo de monitoreo y alertas.
+### Cobertura por archivo
+
+| Archivo | Sentencias | Ramas | Funciones | Líneas |
+|---|---|---|---|---|
+| app.js | 93.54 % | 77.41 % | 100 % | 93.54 % |
+| database.js | 90.90 % | 20 % | 100 % | 90.90 % |
+| validaciones.js | 100 % | 100 % | 100 % | 100 % |
+| Total | 93.75 % | 73.80 % | 100 % | 93.75 % |
 
 ### Seguridad de las dependencias
 
@@ -196,7 +234,7 @@ Para verificar las vulnerabilidades conocidas en las dependencias de producción
 npm audit --omit=dev
 ```
 
-Durante la revisión final no se detectaron vulnerabilidades en las dependencias de producción. La auditoría completa identificó 18 vulnerabilidades moderadas relacionadas con las dependencias de desarrollo.
+Durante la revisión no se detectaron vulnerabilidades en las dependencias de producción. La auditoría completa identificó 18 vulnerabilidades moderadas relacionadas con las dependencias de desarrollo.
 
 ## Pipeline CI/CD
 
@@ -215,7 +253,7 @@ El pipeline está dividido en dos trabajos:
 - Descarga el código del repositorio.
 - Configura Node.js 20 e instala las dependencias.
 - Ejecuta el análisis estático mediante ESLint.
-- Ejecuta las pruebas automatizadas con Jest.
+- Ejecuta las pruebas unitarias y de integración con Jest.
 - Genera el informe de cobertura.
 - Construye la imagen Docker para comprobar que la aplicación puede empaquetarse correctamente.
 
@@ -243,7 +281,7 @@ Instalación de dependencias
 Análisis estático (ESLint)
       |
       v
-Pruebas automatizadas (Jest)
+Pruebas unitarias y de integración (Jest)
       |
       v
 Construcción de imagen Docker
@@ -254,15 +292,15 @@ Publicación en GHCR
 
 ### Resultados del pipeline
 
-La ejecución número 9, correspondiente al commit `d8a86f3`, finalizó correctamente con los siguientes resultados:
+La ejecución número 10, correspondiente al commit `351d41e`, finalizó correctamente con los siguientes resultados:
 
 | Trabajo | Estado | Duración |
 |---|---|---|
-| Calidad, pruebas y Docker | Exitoso | 29 segundos |
-| Publicación de imagen en GHCR | Exitoso | 27 segundos |
-| Ejecución completa | Exitosa | 1 minuto y 3 segundos |
+| Calidad, pruebas y Docker | Exitoso | 24 segundos |
+| Publicación de imagen en GHCR | Exitoso | 19 segundos |
+| Ejecución completa | Exitosa | 49 segundos |
 
-Las ejecuciones del pipeline pueden consultarse en:
+Las ejecuciones y los resultados actualizados del pipeline pueden consultarse en:
 
 https://github.com/Esteban050614/proyecto-final-devops-itla/actions
 
@@ -313,9 +351,21 @@ http://localhost:3000/metrics
 
 ### Registro de eventos
 
-Cada solicitud genera un registro JSON con el método HTTP, ruta, código de respuesta, duración y fecha.
+Cada solicitud que pasa por el middleware de monitoreo genera un registro JSON con el método HTTP, ruta, código de respuesta, duración y fecha durante la ejecución normal de la aplicación.
 
-Estos registros permiten consultar el comportamiento de la aplicación e identificar posibles problemas durante su ejecución.
+Los registros se pueden consultar desde Docker mediante:
+
+```bash
+docker logs -f tareas-devops
+```
+
+También se pueden consultar los registros de los servicios administrados por Docker Compose desde un mismo comando:
+
+```bash
+docker compose logs -f
+```
+
+Este mecanismo permite supervisar los registros de la aplicación sin necesidad de instalar herramientas adicionales de monitoreo.
 
 ### Sistema de alertas
 
@@ -325,14 +375,16 @@ El umbral de errores es configurable y tiene un valor predeterminado de 3.
 
 La alerta se genera una sola vez durante la ejecución de la aplicación.
 
-El funcionamiento de este mecanismo se verifica mediante una prueba automatizada.
+El funcionamiento de este mecanismo se verifica mediante una prueba de integración que comprueba la activación de la alerta al alcanzar el umbral establecido.
 
 ## Manual de operaciones
 
 | Operación | Comando o ruta |
 |---|---|
 | Iniciar localmente | `npm start` |
-| Ejecutar pruebas | `npm test` |
+| Ejecutar todas las pruebas | `npm test` |
+| Ejecutar pruebas unitarias | `npm test -- tests/validaciones.test.js` |
+| Ejecutar pruebas de integración | `npm test -- tests/app.test.js` |
 | Revisar calidad estática | `npm run lint` |
 | Auditar dependencias de producción | `npm audit --omit=dev` |
 | Iniciar Docker Compose | `docker compose up -d --build` |
@@ -372,7 +424,13 @@ También comprobé que la información almacenada se conserva después de elimin
 
 ### 3. Pruebas automatizadas
 
-Durante la implementación del monitoreo y las alertas encontré errores relacionados con las métricas y su inicialización. Corregí la lógica de la aplicación y amplié las pruebas automatizadas hasta conseguir 11 pruebas aprobadas.
+Durante la implementación del monitoreo y las alertas encontré errores relacionados con las métricas y su inicialización. Corregí la lógica de la aplicación y comprobé nuevamente su funcionamiento.
+
+Posteriormente, separé la validación de los títulos en un módulo independiente para realizar pruebas unitarias sin depender del servidor ni de la base de datos.
+
+Finalmente, conseguí 17 pruebas aprobadas, distribuidas en 6 pruebas unitarias y 11 pruebas de integración, con una cobertura general de líneas del 93.75 %.
+
+Esto me permitió comprender la diferencia entre comprobar una función de manera aislada y verificar el funcionamiento de varios componentes de la aplicación en conjunto.
 
 ### 4. Integración continua y publicación
 
@@ -384,9 +442,11 @@ Esto me permitió comprender cómo automatizar las verificaciones del código an
 
 Implementé los endpoints `/health` y `/metrics`, además de registros JSON y un mecanismo de alerta automática cuando se alcanza el umbral de errores.
 
+Mediante las pruebas automatizadas pude comprobar que el sistema de alertas funciona correctamente.
+
 ### 6. Sincronización del repositorio
 
-Durante la actualización final del proyecto encontré un conflicto de sincronización debido a que existían cambios en GitHub que todavía no estaban disponibles en mi repositorio local.
+Durante la actualización del proyecto encontré un problema de sincronización debido a que existían cambios en GitHub que todavía no estaban disponibles en mi repositorio local.
 
 Solucioné el problema descargando los cambios remotos e integrándolos mediante `git pull --rebase`, conservando tanto las modificaciones de la documentación como los cambios locales.
 
@@ -396,4 +456,4 @@ El desarrollo de este proyecto me permitió comprender cómo integrar desarrollo
 
 Mediante la implementación de estas prácticas pude comprobar la importancia de automatizar procesos, verificar la calidad del código y mantener un entorno de ejecución consistente.
 
-El resultado es una aplicación funcional que puede ejecutarse localmente o mediante Docker, cuenta con pruebas automatizadas, persistencia de datos, monitoreo básico y un pipeline CI/CD para automatizar la publicación de su imagen.
+El resultado es una aplicación funcional que puede ejecutarse localmente o mediante Docker, cuenta con pruebas unitarias y de integración, persistencia de datos, monitoreo básico y un pipeline CI/CD para automatizar la publicación de su imagen.
