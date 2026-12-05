@@ -1,7 +1,7 @@
-
 const express = require('express');
 const path = require('path');
 const { createDatabase } = require('./database');
+const { validarTitulo } = require('./validaciones');
 
 function createApp(options = {}) {
   const app = express();
@@ -113,21 +113,10 @@ function createApp(options = {}) {
 
   // Crear una tarea
   app.post('/api/tareas', (req, res) => {
-    const titulo = req.body &&
-      typeof req.body.titulo === 'string'
-      ? req.body.titulo.trim()
-      : '';
+    const { titulo, error } = validarTitulo(req.body?.titulo);
 
-    if (!titulo) {
-      return res.status(400).json({
-        error: 'El título es obligatorio'
-      });
-    }
-
-    if (titulo.length > 120) {
-      return res.status(400).json({
-        error: 'El título no puede superar 120 caracteres'
-      });
+    if (error) {
+      return res.status(400).json({ error });
     }
 
     const resultado = db
